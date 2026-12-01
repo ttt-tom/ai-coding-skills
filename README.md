@@ -70,6 +70,17 @@ Second skill in this repo: let Codex message an **existing** Claude Desktop task
 New machine: clone, run `skills/claude-app-headless/scripts/install_codex.py` (preview), then `--apply`.
 macOS only, pinned to Claude Desktop's bundled Code 2.1.299. Details and limits: [CODEX-CLAUDE-APP.md](CODEX-CLAUDE-APP.md).
 
+## Session token economy
+
+Third skill: cut the token spend of long-running and delegating agents without losing quality.
+Measure the whole fleet first (`skills/session-token-economy/scripts/usage_audit.py` reads Claude Code session logs offline), then bound session context with compaction and an explicit close-out, keep one source of truth in Git with a retrieval index on top, keep the prompt cache warm, cap sub-agents, and compare quality against a baseline before extending. See [the skill](skills/session-token-economy/SKILL.md).
+
+```sh
+python skills/session-token-economy/scripts/usage_audit.py --root main=~/.claude --days 7 --top 15
+```
+
+Shares are relative cost units for ranking consumers, not a vendor quota percentage.
+
 ## What you get
 
 | Piece | What it helps with |
@@ -163,6 +174,7 @@ CI runs on Ubuntu and Windows with Python 3.9 and 3.12. macOS is covered by loca
 - 各项目把脱敏 KB、代码地图和测试证据放在自己的 Git；生成索引按当前源码本地重建。先固定失败基线，再按边界小步重构；支持 Superpowers 的客户端按官方文档单独安装，本技能不复制第三方插件。
 - README 和技能优先使用英文面向全球开发者；本节与立项书保留中文说明。
 - 第二个技能：Codex 通过 Claude 原生会话 socket 与已有的 Claude App 任务通讯，无需屏幕控制。换机器运行 `skills/claude-app-headless/scripts/install_codex.py` 预览后 `--apply`。仅限 macOS，锁屏往返尚未验证，见 [CODEX-CLAUDE-APP.md](CODEX-CLAUDE-APP.md)。
+- 第三个技能：长时间运行和会派子代理的 AI，怎么省 token 又不丢质量。先用 `skills/session-token-economy/scripts/usage_audit.py` 离线统计所有账号的会话日志，找出真正的大头；再做会话自动压缩 + 任务收尾写回知识并开新会话、Git 文档为唯一正本（检索索引只是索引）、小项目卡 + 按需检索（基础 RAG）、少换号换模型保持缓存、子代理上限，最后对比改前改后的返工率再推广。见 [SKILL.md](skills/session-token-economy/SKILL.md)。
 - MIT 开源，可复用和修改，请保留许可证中的版权声明。
 
 ---
